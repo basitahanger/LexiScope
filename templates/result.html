@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{{ entry.word }} - definition | LexiScope{% endblock %}
+{% block meta_description %}Definition, pronunciation, examples and synonyms for {{ entry.word }}.{% endblock %}
+
+{% block content %}
+<article data-entry data-word="{{ entry.word }}">
+  <header class="entry-head">
+    <div class="container">
+      <form class="search-bar search-bar-compact" action="{{ url_for('search') }}" method="get" role="search" data-search-form>
+        <label class="visually-hidden" for="word-input">Word to look up</label>
+        <input id="word-input" class="search-input" type="search" name="q"
+               placeholder="Look up another word" autocomplete="off" autocapitalize="none"
+               spellcheck="false" maxlength="60">
+        <button class="search-button" type="submit">Search</button>
+      </form>
+      <p class="search-feedback" data-search-feedback role="alert" hidden>Type a word to search.</p>
+
+      <h1 class="entry-word">{{ entry.word }}</h1>
+      {% if entry.phonetic %}<p class="entry-phonetic">{{ entry.phonetic }}</p>{% endif %}
+
+      {% if entry.audio %}
+      <div class="audio-list">
+        {% for clip in entry.audio %}
+        <div class="audio-item" data-audio-item>
+          <span class="audio-label">{{ clip.label }}</span>
+          <audio controls preload="none" src="{{ clip.url }}">
+            Your browser does not support audio playback.
+          </audio>
+          <span class="audio-error" data-audio-error hidden>Audio could not be loaded.</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="container entry-body">
+    {% for meaning in entry.meanings %}
+    <section class="meaning-card" aria-labelledby="pos-{{ loop.index }}">
+      <h2 class="pos" id="pos-{{ loop.index }}">{{ meaning.part_of_speech }}</h2>
+
+      <ol class="definitions">
+        {% for definition in meaning.definitions %}
+        <li>
+          <p class="definition-text">{{ definition.text }}</p>
+          {% for example in definition.examples %}
+          <p class="example">{{ example }}</p>
+          {% endfor %}
+        </li>
+        {% endfor %}
+      </ol>
+
+      {% if meaning.synonyms %}
+      <div class="relations">
+        <h3 class="relation-label">Synonyms</h3>
+        <ul class="chip-list">
+          {% for word in meaning.synonyms %}
+          <li><a class="chip" href="{{ url_for('word_page', word=word) }}">{{ word }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if meaning.antonyms %}
+      <div class="relations">
+        <h3 class="relation-label">Antonyms</h3>
+        <ul class="chip-list">
+          {% for word in meaning.antonyms %}
+          <li><a class="chip" href="{{ url_for('word_page', word=word) }}">{{ word }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    {% if entry.etymology %}
+    <section class="origin-card" aria-labelledby="origin-title">
+      <h2 class="origin-title" id="origin-title">Word origin</h2>
+      {% for paragraph in entry.etymology %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <p class="attribution">
+      Text from
+      {% for url in entry.source_urls %}<a href="{{ url }}" target="_blank" rel="noopener">Wiktionary</a>{% if not loop.last %}, {% endif %}{% else %}Wiktionary{% endfor %}{% if entry.license_name %},
+      licensed
+      {% if entry.license_url %}<a href="{{ entry.license_url }}" target="_blank" rel="noopener">{{ entry.license_name }}</a>{% else %}{{ entry.license_name }}{% endif %}{% endif %}.
+    </p>
+  </div>
+</article>
+{% endblock %}

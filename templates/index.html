@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1 class="hero-title">Look up any English word.</h1>
+    <p class="hero-lead">Definitions, pronunciation, examples, synonyms and where a word comes from, on one page.</p>
+
+    <form class="search-bar" action="{{ url_for('search') }}" method="get" role="search" data-search-form>
+      <label class="visually-hidden" for="word-input">Word to look up</label>
+      <input id="word-input" class="search-input" type="search" name="q"
+             value="{{ searched_word }}" placeholder="Try &ldquo;serendipity&rdquo;"
+             autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" autofocus>
+      <button class="search-button" type="submit">Search</button>
+    </form>
+    <p class="search-feedback" data-search-feedback role="alert" hidden>Type a word to search.</p>
+
+    {% if error_message %}
+    <div class="notice" role="alert">
+      <p class="notice-title">{{ error_title }}</p>
+      <p class="mb-1">{{ error_message }}</p>
+      <p class="mb-0 notice-hint">{{ error_hint }}</p>
+    </div>
+    {% endif %}
+
+    <p class="try-label">Try one of these:</p>
+    <ul class="chip-list">
+      {% for word in example_words %}
+      <li><a class="chip chip-on-dark" href="{{ url_for('word_page', word=word) }}">{{ word }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="recent">
+  <div class="container">
+    <div class="section-head">
+      <h2>Recent searches</h2>
+      <button type="button" class="text-button" data-clear-history hidden>Clear history</button>
+    </div>
+    <div data-history data-search-url="{{ url_for('search') }}">
+      <ul class="chip-list" data-history-list></ul>
+      <p class="empty-note" data-history-empty>Words you look up will appear here, saved only in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section-about" id="about">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-md-5">
+        <h2>About LexiScope</h2>
+        <p>LexiScope is a small dictionary site made to practise working with web APIs. Each search asks the Open Dictionary API for the word, and Flask turns the answer into the page you see.</p>
+      </div>
+      <div class="col-md-7">
+        <dl class="feature-list">
+          <dt>Definitions and examples</dt>
+          <dd>Grouped by part of speech, with sentences that show the word in use.</dd>
+          <dt>Pronunciation</dt>
+          <dd>Phonetic spelling and audio when a recording exists.</dd>
+          <dt>Synonyms and antonyms</dt>
+          <dd>Select any related word to look it up next.</dd>
+          <dt>Word origins</dt>
+          <dd>Etymology shown when the dictionary has it.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
